@@ -418,7 +418,7 @@ svg.icon {
 }
 
 .brand em {
-  font-style: italic;
+  font-style: normal;
   font-weight: 500;
 }
 
@@ -3163,7 +3163,7 @@ svg.icon {
 }
 
 .splash-center-word em {
-  font-style: italic;
+  font-style: normal;
   font-weight: 500;
 }
 

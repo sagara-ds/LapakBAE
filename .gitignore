@@ -3,3 +3,4 @@ php-preview*.log
 .taste-skill/
 .impeccable/critique/
 .impeccable/hook.cache.json
+/storage/

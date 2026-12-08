@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__) . '/partials/sample-data.php';
+require_once dirname(__DIR__) . '/partials/view-context.php';
 $pageTitle = 'Pengelolaan layanan';
 $current = 'layanan';
 $intro = 'Layanan hanya tampil di katalog publik apabila status layanan dan status usahanya sama-sama aktif.';

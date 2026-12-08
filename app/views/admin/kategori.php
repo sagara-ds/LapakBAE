@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__) . '/partials/sample-data.php';
+require_once dirname(__DIR__) . '/partials/view-context.php';
 $pageTitle = 'Kategori jasa';
 $current = 'kategori';
 $intro = 'Atur kategori utama yang digunakan untuk mengelompokkan layanan di katalog publik.';

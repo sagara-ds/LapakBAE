@@ -15,12 +15,12 @@ require dirname(__DIR__) . '/layouts/header.php';
             <a class="btn btn-accent" href="tambah_layanan.php">Tambah layanan</a>
         </div>
         <section data-state-scope>
-            <?php
-            $stateVariant = 'table';
-            $emptyTitle = 'Belum ada layanan';
-            $emptyDescription = 'Tambahkan layanan pertama agar usahamu tampil di katalog.';
-            require dirname(__DIR__) . '/partials/states.php';
-            ?>
+            <?php if (!$services): ?>
+                <div class="empty-state">
+                    <h2>Belum ada layanan</h2>
+                    <p>Tambahkan layanan pertama agar pelanggan dapat menemukannya di katalog.</p>
+                </div>
+            <?php else: ?>
             <div class="table-panel" data-state-content>
                 <div class="table-heading">
                     <p class="table-scroll-hint">Geser ke samping pada layar kecil untuk melihat semua kolom.</p>
@@ -28,7 +28,7 @@ require dirname(__DIR__) . '/layouts/header.php';
                     <input id="layanan-search" class="form-control" type="search" data-table-search placeholder="Cari nama layanan">
                 </div>
                 <div class="table-responsive" tabindex="0" role="region" aria-label="Tabel layanan usaha, geser untuk melihat seluruh kolom" data-lenis-prevent>
-                    <table class="table">
+                    <table class="table responsive-rows">
                         <thead>
                             <tr>
                                 <th scope="col">Layanan</th>
@@ -38,22 +38,25 @@ require dirname(__DIR__) . '/layouts/header.php';
                             </tr>
                         </thead>
                         <tbody>
-                        <?php foreach ($services as $layanan): if ($layanan['store_id'] !== 1) continue; ?>
+                        <?php foreach ($services as $layanan): ?>
                             <tr data-record-id="layanan-<?= htmlspecialchars((string)$layanan['id']) ?>" data-record-status="<?= htmlspecialchars($layanan['status']) ?>">
-                                <td>
+                                <td data-label="Layanan">
                                     <strong><?= htmlspecialchars($layanan['nama_jasa']) ?></strong>
                                     <small><?= htmlspecialchars($layanan['area_layanan']) ?></small>
                                 </td>
-                                <td>
+                                <td data-label="Harga &amp; durasi">
                                     Rp<?= htmlspecialchars(number_format($layanan['harga'], 0, ',', '.')) ?> / <?= htmlspecialchars($layanan['satuan_harga']) ?>
                                     <small><?= htmlspecialchars((string)$layanan['durasi_menit']) ?> menit</small>
                                 </td>
-                                <td><span class="status-badge status-selesai" data-record-status-label><?= htmlspecialchars($recordStatuses[$layanan['status']]) ?></span></td>
-                                <td>
+                                <td data-label="Status"><span class="status-badge <?= $layanan['status'] === 'aktif' ? 'status-selesai' : 'status-dibatalkan' ?>" data-record-status-label><?= htmlspecialchars($recordStatuses[$layanan['status']]) ?></span></td>
+                                <td data-label="Tindakan">
                                     <div class="table-actions">
                                         <a class="btn btn-outline-primary" href="edit_layanan.php?id=<?= htmlspecialchars((string)$layanan['id']) ?>">Edit</a>
-                                        <button type="button" class="btn btn-outline-primary" data-title="Nonaktifkan layanan" data-confirm="Nonaktifkan <?= htmlspecialchars($layanan['nama_jasa']) ?>? Pelanggan tidak dapat memesan layanan ini sementara waktu." data-confirm-label="Nonaktifkan" data-next-record-status="nonaktif">Nonaktifkan</button>
-                                        <button type="button" class="btn btn-accent" data-title="Aktifkan layanan" data-confirm="Aktifkan kembali <?= htmlspecialchars($layanan['nama_jasa']) ?> di katalog?" data-confirm-label="Aktifkan" data-next-record-status="aktif" hidden>Aktifkan</button>
+                                        <?php if ($layanan['status'] === 'aktif'): ?>
+                                            <button type="button" class="btn btn-outline-primary" data-title="Nonaktifkan layanan" data-confirm="Nonaktifkan <?= htmlspecialchars($layanan['nama_jasa']) ?>?" data-confirm-label="Nonaktifkan" data-next-record-status="nonaktif">Nonaktifkan</button>
+                                        <?php else: ?>
+                                            <button type="button" class="btn btn-accent" data-title="Aktifkan layanan" data-confirm="Aktifkan kembali <?= htmlspecialchars($layanan['nama_jasa']) ?>?" data-confirm-label="Aktifkan" data-next-record-status="aktif">Aktifkan</button>
+                                        <?php endif; ?>
                                     </div>
                                 </td>
                             </tr>
@@ -67,6 +70,7 @@ require dirname(__DIR__) . '/layouts/header.php';
                     <nav data-table-pagination aria-label="Halaman layanan"></nav>
                 </div>
             </div>
+            <?php endif; ?>
         </section>
     </div>
 </main>

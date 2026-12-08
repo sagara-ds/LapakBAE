@@ -12,8 +12,6 @@ $statFields = $role === 'pemilik_toko'
     ];
 $statValues = ['pending' => 0, 'confirmed' => 0, 'finished' => 0, 'active' => 0];
 foreach ($allBookings as $statBooking) {
-    if ($role === 'pemilik_toko' && $statBooking['store_id'] !== 1) continue;
-    if ($role === 'pembeli' && $statBooking['user_id'] !== 1) continue;
     if ($statBooking['status'] === 'menunggu_konfirmasi') $statValues['pending']++;
     if ($statBooking['status'] === 'dikonfirmasi') $statValues['confirmed']++;
     if ($statBooking['status'] === 'selesai') $statValues['finished']++;

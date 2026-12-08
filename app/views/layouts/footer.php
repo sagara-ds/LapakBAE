@@ -3,10 +3,8 @@
         <div class="footer-top">
             <div class="footer-brand">
                 <a class="brand brand-footer" href="<?= htmlspecialchars($base) ?>/home/index.php">
-                    <span class="brand-mark" aria-hidden="true">
-                        <svg class="icon" aria-hidden="true"><use href="#i-store"/></svg>
-                    </span>
-                    <span class="brand-word">lapak<em>bae</em><span class="brand-dot" aria-hidden="true">.</span></span>
+                    <span class="canopy-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="brand-word">lapakbae.</span>
                 </a>
                 <p>Marketplace jasa UMKM sekitar dengan pilihan jadwal pasti, konfirmasi penyedia, dan pembayaran tunai setelah pekerjaan selesai.</p>
             </div>
@@ -24,13 +22,7 @@
     </div>
     <div class="footer-bottom-band">
         <div class="container footer-bottom">
-            <span>© 2026 LapakBae. Marketplace jasa UMKM Indonesia.</span>
-            <nav class="footer-role-switch" aria-label="Pratinjau halaman peran">
-                <span class="footer-role-label">Pratinjau peran:</span>
-                <a href="<?= htmlspecialchars($base) ?>/pembeli/dashboard.php">Pembeli</a>
-                <a href="<?= htmlspecialchars($base) ?>/pemilik_toko/dashboard.php">Pemilik toko</a>
-                <a href="<?= htmlspecialchars($base) ?>/admin/dashboard.php">Admin</a>
-            </nav>
+            <span>© <?= date('Y') ?> LapakBae</span>
         </div>
     </div>
 </footer>
@@ -44,16 +36,15 @@
         <div id="dialog-description" class="dialog-description"></div>
         <div class="dialog-actions">
             <button class="btn btn-outline-primary" type="submit" value="cancel" autofocus>Kembali</button>
-            <button class="btn btn-accent" id="dialog-confirm" type="submit" value="confirm">Konfirmasi Pesanan</button>
+            <button class="btn btn-accent" id="dialog-confirm" type="submit" value="confirm">Konfirmasi</button>
         </div>
     </form>
 </dialog>
-<?php require dirname(__DIR__) . '/partials/view-data.php'; ?>
+<script src="<?= htmlspecialchars($asset) ?>/js/main.js" defer></script>
 <script src="<?= htmlspecialchars($asset) ?>/vendor/bootstrap.bundle.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-<script src="<?= htmlspecialchars($asset) ?>/js/main.js" defer></script>
 <script src="<?= htmlspecialchars($asset) ?>/js/animation.js" defer></script>
 </body>
 </html>

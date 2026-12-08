@@ -4,10 +4,10 @@ $active = 'toko';
 require dirname(__DIR__) . '/layouts/header.php';
 $serviceCountByStore = [];
 foreach ($services as $svc) {
-    if ($svc['status'] === 'aktif') {
-        $serviceCountByStore[$svc['store_id']] = ($serviceCountByStore[$svc['store_id']] ?? 0) + 1;
-    }
+    $serviceCountByStore[$svc['store_id']] = ($serviceCountByStore[$svc['store_id']] ?? 0) + 1;
 }
+$storeAreas = array_unique(array_filter(array_column($stores, 'area_layanan')));
+natcasesort($storeAreas);
 ?>
 <main id="main" class="container">
     <div class="page-head">
@@ -38,10 +38,9 @@ foreach ($services as $svc) {
                 <label class="form-label" for="lokasi">Area</label>
                 <select class="form-select" name="lokasi" id="lokasi">
                     <option value="">Semua area</option>
-                    <option>Purwokerto Utara</option>
-                    <option>Purwokerto Timur</option>
-                    <option>Purwokerto Selatan</option>
-                    <option>Purwokerto Barat</option>
+                    <?php foreach ($storeAreas as $area): ?>
+                        <option><?= htmlspecialchars($area) ?></option>
+                    <?php endforeach; ?>
                 </select>
             </div>
             <button type="submit" class="btn btn-accent">Cari usaha</button>
@@ -57,12 +56,19 @@ foreach ($services as $svc) {
         require dirname(__DIR__) . '/partials/states.php';
         ?>
         <div class="store-grid" data-list data-page-size="12" data-item-label="usaha" data-state-content>
-            <?php foreach ($stores as $store): if ($store['status'] !== 'aktif') continue; ?>
-                <?php $count = $serviceCountByStore[$store['id']] ?? 0; ?>
+            <?php foreach ($stores as $store): ?>
+                <?php
+                $count = $serviceCountByStore[$store['id']] ?? 0;
+                $storePhoto = lb_media($store['foto_toko']);
+                ?>
                 <article class="store-card" data-item data-name="<?= htmlspecialchars($store['nama_toko'] . ' ' . $store['pemilik']) ?>" data-category="<?= htmlspecialchars($store['kategori']) ?>" data-location="<?= htmlspecialchars($store['area_layanan']) ?>" data-id="<?= htmlspecialchars((string)$store['id']) ?>">
-                    <div class="store-card-media">
-                        <img src="<?= htmlspecialchars($asset) ?>/images/<?= htmlspecialchars($store['foto_toko']) ?>" alt="<?= htmlspecialchars($store['nama_toko']) ?>" width="600" height="350" loading="lazy">
-                    </div>
+                    <?php if ($storePhoto): ?>
+                        <div class="store-card-media">
+                            <img src="<?= htmlspecialchars($storePhoto) ?>" alt="" width="600" height="350" loading="lazy">
+                        </div>
+                    <?php else: ?>
+                        <div class="store-card-media service-photo-empty" aria-hidden="true"><svg class="icon"><use href="#i-store"/></svg></div>
+                    <?php endif; ?>
                     <div class="store-card-body">
                         <div class="store-card-head">
                             <span class="avatar avatar-sm"><?= htmlspecialchars($store['inisial']) ?></span>

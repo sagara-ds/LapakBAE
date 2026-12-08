@@ -1,8 +1,6 @@
 <?php
 $navConfig = [
     'pembeli' => [
-        'name' => 'Nadia Putri',
-        'initials' => 'NP',
         'label' => 'Akun Pembeli',
         'items' => [
             'dashboard' => ['Ringkasan', 'grid'],
@@ -11,8 +9,6 @@ $navConfig = [
         ],
     ],
     'pemilik_toko' => [
-        'name' => 'Resik Apik',
-        'initials' => 'RA',
         'label' => 'Pemilik Usaha',
         'items' => [
             'dashboard' => ['Ringkasan', 'grid'],
@@ -25,8 +21,6 @@ $navConfig = [
         ],
     ],
     'admin' => [
-        'name' => 'Administrator',
-        'initials' => 'AD',
         'label' => 'Panel Admin',
         'items' => [
             'dashboard' => ['Ringkasan', 'grid'],
@@ -41,6 +35,8 @@ $navConfig = [
     ],
 ];
 $account = $navConfig[$role] ?? $navConfig['pembeli'];
+$account['name'] = $ownerStore['nama_toko'] ?? $viewer['nama'];
+$account['initials'] = lb_initials($account['name']);
 $activeKey = $current ?? 'dashboard';
 $activeLabel = $account['items'][$activeKey][0] ?? 'Ringkasan';
 ?>
@@ -64,9 +60,12 @@ $activeLabel = $account['items'][$activeKey][0] ?? 'Ringkasan';
                 <span><?= htmlspecialchars($label) ?></span>
             </a>
         <?php endforeach; ?>
-        <a class="logout-link" href="<?= htmlspecialchars($base) ?>/auth/login.php">
-            <svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>
-            <span>Keluar</span>
-        </a>
+        <form action="<?= htmlspecialchars($base) ?>/auth/logout.php" method="post" class="sidebar-logout">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
+            <button class="logout-link" type="submit">
+                <svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>
+                <span>Keluar</span>
+            </button>
+        </form>
     </nav>
 </aside>

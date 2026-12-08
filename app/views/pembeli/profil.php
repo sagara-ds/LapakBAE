@@ -13,14 +13,14 @@ require dirname(__DIR__) . '/layouts/header.php';
                 <p>Data nama, nomor telepon, dan alamat dipakai otomatis saat kamu mengisi formulir booking.</p>
             </div>
         </div>
-        <form class="panel" data-ui-form data-message="Perubahan data profil sudah diperiksa. Kontak dan alamat siap digunakan pada pemesanan berikutnya." method="post">
+        <form class="panel" data-busy-label="Menyimpan profil…" method="post">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
             <div class="form-grid">
                 <?php foreach ([
-                    ['nama', 'Nama lengkap', 'text', 'Nadia Putri'],
-                    ['email', 'Email', 'email', 'nadia@email.com'],
-                    ['no_telepon', 'Nomor telepon', 'tel', '081234567890'],
-                    ['alamat', 'Alamat utama', 'text', 'Jl. Kenanga No. 12, Purwokerto Utara'],
+                    ['nama', 'Nama lengkap', 'text', $viewer['nama']],
+                    ['email', 'Email', 'email', $viewer['email']],
+                    ['no_telepon', 'Nomor telepon', 'tel', $viewer['no_telepon']],
+                    ['alamat', 'Alamat utama', 'text', $viewer['alamat']],
                 ] as $field): ?>
                     <div class="field">
                         <label class="form-label" for="<?= htmlspecialchars($field[0]) ?>"><?= htmlspecialchars($field[1]) ?></label>
@@ -30,7 +30,7 @@ require dirname(__DIR__) . '/layouts/header.php';
                 <?php endforeach; ?>
             </div>
             <div class="form-actions">
-                <button class="btn btn-accent" type="submit">Periksa perubahan profil</button>
+                <button class="btn btn-accent" type="submit">Simpan profil</button>
                 <a class="btn btn-outline-primary" href="dashboard.php">Kembali ke ringkasan</a>
             </div>
         </form>

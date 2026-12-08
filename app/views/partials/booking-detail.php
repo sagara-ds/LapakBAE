@@ -4,11 +4,11 @@ $current = $role === 'pembeli' ? 'riwayat' : 'booking';
 require dirname(__DIR__) . '/layouts/header.php';
 $booking = null;
 foreach ($allBookings as $item) {
-    if ((string)$item['id'] !== ($_GET['id'] ?? '1')) continue;
-    if ($role === 'pemilik_toko' && $item['store_id'] !== 1) continue;
-    if ($role === 'pembeli' && $item['user_id'] !== 1) continue;
+    if ((string)$item['id'] !== lb_input($_GET, 'id')) continue;
     $booking = $item;
+    break;
 }
+$events = $booking ? array_column(lb_rows($db, 'SELECT status, created_at FROM booking_events WHERE booking_id = ? ORDER BY id', [$booking['id']]), 'created_at', 'status') : [];
 
 $nextStepsByRole = [
     'pembeli' => [
@@ -64,7 +64,7 @@ $stepDescriptions = $role === 'pemilik_toko'
 <div class="dashboard-main" data-booking-detail data-booking-id="<?= htmlspecialchars((string)$booking['id']) ?>" data-status="<?= htmlspecialchars($booking['status']) ?>" data-detail-role="<?= htmlspecialchars($role) ?>">
     <div class="dashboard-heading">
         <div>
-            <h1>Detail booking</h1>
+            <h1><?= $role === 'pembeli' && $booking['status'] === 'menunggu_konfirmasi' ? 'Pesanan sudah dikirim' : ($role === 'pembeli' && $booking['status'] === 'selesai' ? 'Jasa sudah selesai' : 'Detail pesanan') ?></h1>
             <p>Kode booking <?= htmlspecialchars($booking['kode_booking']) ?></p>
         </div>
         <a class="text-link" href="<?= htmlspecialchars($base) ?>/<?= htmlspecialchars($role) ?>/<?= $role === 'pembeli' ? 'riwayat' : 'booking' ?>.php">Kembali ke daftar</a>
@@ -75,11 +75,11 @@ $stepDescriptions = $role === 'pemilik_toko'
         <p data-next-step-text><?= htmlspecialchars($nextStepsByRole[$role][$booking['status']] ?? '') ?></p>
     </div>
 
-    <?php if ($role === 'pembeli'): ?>
+    <?php if ($role === 'pembeli' && $booking['status'] === 'selesai' && !$booking['review_id']): ?>
     <section id="form-ulasan" class="panel review-panel mb-4" data-allowed-status="selesai" <?= $booking['status'] !== 'selesai' ? 'hidden' : '' ?>>
         <h2>Beri ulasan untuk <?= htmlspecialchars($booking['toko']) ?></h2>
         <p class="panel-description">Ceritakan hasil pekerjaan agar pelanggan lain mendapat gambaran yang jelas.</p>
-        <form data-ui-form data-review-form data-message="Ulasan sudah diperiksa dan siap dikirim ke penyedia." method="post">
+        <form data-busy-label="Mengirim ulasan…" method="post">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
             <input type="hidden" name="booking_id" value="<?= htmlspecialchars((string)$booking['id']) ?>">
             <fieldset class="field">
@@ -96,13 +96,15 @@ $stepDescriptions = $role === 'pemilik_toko'
                 <p class="field-error" data-error-for="rating"><?= htmlspecialchars($errors['rating'] ?? '') ?></p>
             </fieldset>
             <div class="field">
-                <label class="form-label" for="komentar">Ulasan pekerjaan</label>
-                <textarea class="form-control" name="komentar" id="komentar" rows="3" maxlength="2000" placeholder="Tulis ketepatan waktu, kerapian hasil, dan komunikasi penyedia" required></textarea>
+                <label class="form-label" for="komentar">Ulasan pekerjaan <span class="muted">(opsional)</span></label>
+                <textarea class="form-control" name="komentar" id="komentar" rows="3" maxlength="2000" placeholder="Ceritakan hasil dan pengalamanmu."><?= htmlspecialchars(lb_input($old, 'komentar')) ?></textarea>
                 <p class="field-error" data-error-for="komentar"><?= htmlspecialchars($errors['komentar'] ?? '') ?></p>
             </div>
             <button class="btn btn-accent" type="submit">Kirim Ulasan</button>
         </form>
     </section>
+    <?php elseif ($role === 'pembeli' && $booking['review_id']): ?>
+        <p class="alert alert-success" id="form-ulasan">Ulasan sudah dikirim untuk pesanan ini.</p>
     <?php endif; ?>
 
     <div class="booking-form-layout">
@@ -119,7 +121,7 @@ $stepDescriptions = $role === 'pemilik_toko'
 
             <dl class="info-list">
                 <div><dt>Tanggal</dt><dd><?= htmlspecialchars($booking['tanggal_label']) ?></dd></div>
-                <div><dt>Waktu</dt><dd><?= htmlspecialchars($booking['jam_mulai']) ?> - <?= htmlspecialchars($booking['jam_selesai']) ?></dd></div>
+                <div><dt>Waktu</dt><dd><?= htmlspecialchars(str_replace(':', '.', $booking['jam_mulai'] . '–' . $booking['jam_selesai'])) ?> WIB</dd></div>
                 <div><dt>Nama pemesan</dt><dd><?= htmlspecialchars($booking['nama_pemesan']) ?></dd></div>
                 <div><dt>Nomor telepon</dt><dd><a href="tel:<?= htmlspecialchars($booking['no_telepon']) ?>"><?= htmlspecialchars($booking['no_telepon']) ?></a></dd></div>
                 <div class="full"><dt>Alamat layanan</dt><dd><?= htmlspecialchars($booking['alamat_layanan']) ?></dd></div>
@@ -161,12 +163,12 @@ $stepDescriptions = $role === 'pemilik_toko'
                     'sedang_dikerjakan' => 'Sedang dikerjakan',
                     'selesai' => 'Pekerjaan selesai',
                 ];
-                $stepIndex = array_search($booking['status'], array_keys($steps), true);
                 foreach ($steps as $key => $label):
+                    $eventTime = isset($events[$key]) ? (new DateTimeImmutable($events[$key], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Asia/Jakarta')) : null;
                 ?>
-                    <li data-timeline-status="<?= htmlspecialchars($key) ?>" class="<?= $stepIndex !== false && array_search($key, array_keys($steps), true) <= $stepIndex ? 'done' : '' ?> <?= $key === $booking['status'] ? 'current' : '' ?>">
+                    <li data-timeline-status="<?= htmlspecialchars($key) ?>" class="<?= $eventTime ? 'done' : '' ?> <?= $key === $booking['status'] ? 'current' : '' ?>" <?= $key === $booking['status'] ? 'aria-current="step"' : '' ?>>
                         <?= htmlspecialchars($label) ?>
-                        <small><?= htmlspecialchars($stepDescriptions[$key]) ?></small>
+                        <small><?= $eventTime ? htmlspecialchars($stepDescriptions[$key]) . ' · ' . htmlspecialchars(lb_date_label($eventTime->format('Y-m-d')) . ', ' . $eventTime->format('H.i') . ' WIB') : 'Menunggu tahap ini.' ?></small>
                     </li>
                 <?php endforeach; ?>
             </ol>

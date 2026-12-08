@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__) . '/partials/sample-data.php';
+require_once dirname(__DIR__) . '/partials/view-context.php';
 $role = 'admin';
 $type = is_string($_GET['type'] ?? null) ? $_GET['type'] : 'pengguna';
 $specs = [
@@ -25,6 +25,7 @@ $specs = [
             ['no_telepon', 'Nomor telepon', 'tel', 'Contoh: 081234567891'],
             ['deskripsi', 'Deskripsi usaha', 'textarea', ''],
             ['alamat', 'Alamat usaha', 'textarea', ''],
+            ['area_layanan', 'Area layanan', 'text', ''],
             ['foto_toko', 'Foto usaha', 'file', 'Format JPG, PNG, atau WebP maksimal 5 MB.'],
         ],
     ],
@@ -59,9 +60,11 @@ $spec = $specs[$type] ?? null;
 $editing = isset($_GET['id']);
 $record = null;
 if ($spec && $editing) {
+    $recordId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
     foreach ($spec['data'] as $item) {
-        if ((string)$item['id'] === ($_GET['id'] ?? '')) {
+        if ((int) $item['id'] === $recordId) {
             $record = $item;
+            break;
         }
     }
 }
@@ -69,7 +72,12 @@ if ($type === 'kategori' && $record) {
     $record['nama_kategori'] = $record['nama'];
     $record['deskripsi'] = $record['teks'];
 }
-$pageTitle = ($editing ? 'Edit ' : 'Tambah ') . ($spec['title'] ?? 'data');
+$canEdit = $spec && ($editing ? $record !== null : $type !== 'toko');
+if (!$canEdit) {
+    http_response_code(404);
+}
+$formData = array_replace($record ?? [], array_filter($old, 'is_string'));
+$pageTitle = $canEdit ? ($editing ? 'Edit ' : 'Tambah ') . $spec['title'] : 'Data tidak ditemukan';
 $current = $type;
 require dirname(__DIR__) . '/layouts/header.php';
 ?>
@@ -83,11 +91,11 @@ require dirname(__DIR__) . '/layouts/header.php';
             </div>
             <a class="text-link" href="<?= htmlspecialchars($spec ? $type : 'pengguna') ?>.php">Kembali ke daftar</a>
         </div>
-        <?php if (!$spec || ($editing && !$record)): ?>
+        <?php if (!$canEdit): ?>
             <div class="empty-state">
                 <h2>Data tidak ditemukan</h2>
                 <p>Pilih baris data dari tabel pengelolaan terlebih dahulu.</p>
-                <a class="btn btn-accent" href="pengguna.php">Kembali ke pengelolaan</a>
+                <a class="btn btn-accent" href="<?= htmlspecialchars($spec ? $type : 'pengguna') ?>.php">Kembali ke pengelolaan</a>
             </div>
         <?php else: ?>
             <?php if ($type === 'toko' && $editing && !empty($record['pemilik'])): ?>
@@ -96,44 +104,55 @@ require dirname(__DIR__) . '/layouts/header.php';
                     <p>Akun pemilik usaha: <strong><?= htmlspecialchars($record['pemilik']) ?></strong> (Area: <?= htmlspecialchars($record['area_layanan'] ?? '-') ?>)</p>
                 </div>
             <?php endif; ?>
-            <form class="panel <?= $type === 'kategori' ? 'form-narrow' : '' ?>" data-ui-form data-message="<?= htmlspecialchars(($editing ? 'Perubahan ' : 'Data baru ') . $spec['title'] . ' sudah diperiksa dan valid.') ?>" method="post" enctype="multipart/form-data">
+            <form class="panel <?= $type === 'kategori' ? 'form-narrow' : '' ?>" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
                 <?php if ($editing): ?><input type="hidden" name="id" value="<?= htmlspecialchars((string)$record['id']) ?>"><?php endif; ?>
                 <div class="form-grid">
                     <?php foreach ($spec['fields'] as [$name, $label, $inputType, $hint]): ?>
+                        <?php $fixed = $editing && in_array($inputType, ['role', 'store'], true); ?>
                         <div class="field <?= in_array($inputType, ['textarea', 'file'], true) || $type === 'kategori' ? 'full' : '' ?>">
                             <label class="form-label" for="<?= htmlspecialchars($name) ?>"><?= htmlspecialchars($label) ?></label>
                             <?php if ($inputType === 'textarea'): ?>
-                                <textarea class="form-control" id="<?= htmlspecialchars($name) ?>" name="<?= htmlspecialchars($name) ?>" rows="3" required><?= htmlspecialchars($record[$name] ?? '') ?></textarea>
+                                <textarea class="form-control" id="<?= htmlspecialchars($name) ?>" name="<?= htmlspecialchars($name) ?>" rows="3" <?= $type === 'kategori' ? '' : 'required' ?>><?= htmlspecialchars($formData[$name] ?? '') ?></textarea>
                             <?php elseif (in_array($inputType, ['role', 'store', 'category'], true)): ?>
-                                <select class="form-select" name="<?= htmlspecialchars($name) ?>" id="<?= htmlspecialchars($name) ?>" required>
+                                <?php if ($fixed): ?><input type="hidden" name="<?= htmlspecialchars($name) ?>" value="<?= htmlspecialchars((string) $record[$name]) ?>"><?php endif; ?>
+                                <select class="form-select" name="<?= htmlspecialchars($name) ?>" id="<?= htmlspecialchars($name) ?>" <?= $fixed ? 'disabled' : 'required' ?>>
                                     <option value="">Pilih <?= htmlspecialchars(strtolower($label)) ?></option>
                                     <?php if ($inputType === 'role'): ?>
                                         <?php foreach (['pembeli' => 'Pembeli', 'pemilik_toko' => 'Pemilik toko', 'admin' => 'Admin'] as $value => $text): ?>
-                                            <option value="<?= htmlspecialchars($value) ?>" <?= ($record[$name] ?? '') === $value ? 'selected' : '' ?>><?= htmlspecialchars($text) ?></option>
+                                            <option value="<?= htmlspecialchars($value) ?>" <?= (($fixed ? $record : $formData)[$name] ?? '') === $value ? 'selected' : '' ?>><?= htmlspecialchars($text) ?></option>
                                         <?php endforeach; ?>
                                     <?php elseif ($inputType === 'store'): ?>
                                         <?php foreach ($stores as $option): ?>
-                                            <option value="<?= htmlspecialchars((string)$option['id']) ?>" <?= ($record[$name] ?? null) === $option['id'] ? 'selected' : '' ?>><?= htmlspecialchars($option['nama_toko']) ?></option>
+                                            <option value="<?= (int) $option['id'] ?>" <?= (int) (($fixed ? $record : $formData)[$name] ?? 0) === (int) $option['id'] ? 'selected' : '' ?>><?= htmlspecialchars($option['nama_toko']) ?></option>
                                         <?php endforeach; ?>
                                     <?php else: ?>
                                         <?php foreach ($categories as $option): ?>
-                                            <option value="<?= htmlspecialchars((string)$option['id']) ?>" <?= ($record[$name] ?? null) === $option['id'] ? 'selected' : '' ?>><?= htmlspecialchars($option['nama']) ?></option>
+                                            <option value="<?= (int) $option['id'] ?>" <?= (int) ($formData[$name] ?? 0) === (int) $option['id'] ? 'selected' : '' ?>><?= htmlspecialchars($option['nama']) ?></option>
                                         <?php endforeach; ?>
                                     <?php endif; ?>
                                 </select>
                             <?php elseif ($inputType === 'file'): ?>
+                                <?php $recordImage = lb_media($record[$name] ?? null); ?>
                                 <input class="form-control" type="file" id="<?= htmlspecialchars($name) ?>" name="<?= htmlspecialchars($name) ?>" accept="image/jpeg,image/png,image/webp" data-upload-preview>
                                 <?php if ($hint): ?><p class="file-help"><?= htmlspecialchars($hint) ?></p><?php endif; ?>
-                                <div class="upload-preview <?= !empty($record[$name]) ? 'has-image' : '' ?>" data-image-preview>
-                                    <?php if ($record[$name] ?? ''): ?>
-                                        <img src="<?= htmlspecialchars($asset) ?>/images/<?= htmlspecialchars($record[$name]) ?>" alt="Foto <?= htmlspecialchars($spec['title']) ?>" width="600" height="400">
+                                <div class="upload-preview<?= $recordImage ? ' has-image' : '' ?>" data-image-preview>
+                                    <?php if ($recordImage): ?>
+                                        <img src="<?= htmlspecialchars($recordImage) ?>" alt="Foto <?= htmlspecialchars($spec['title']) ?>" width="600" height="400">
                                     <?php else: ?>
                                         <span>Belum ada foto dipilih</span>
                                     <?php endif; ?>
                                 </div>
                             <?php else: ?>
-                                <input class="form-control" type="<?= htmlspecialchars($inputType) ?>" id="<?= htmlspecialchars($name) ?>" name="<?= htmlspecialchars($name) ?>" value="<?= htmlspecialchars($inputType === 'password' ? '' : (string)($record[$name] ?? '')) ?>" <?= $inputType === 'password' ? 'minlength="8" autocomplete="new-password"' : ($inputType === 'number' ? 'min="0"' : '') ?> <?= !($editing && $inputType === 'password') ? 'required' : '' ?>>
+                                <?php
+                                $constraints = match ($name) {
+                                    'password' => 'minlength="8" autocomplete="new-password"',
+                                    'harga' => 'min="0" max="1000000000"',
+                                    'durasi_menit' => 'min="15" max="540" step="15"',
+                                    default => '',
+                                };
+                                ?>
+                                <input class="form-control" type="<?= htmlspecialchars($inputType) ?>" id="<?= htmlspecialchars($name) ?>" name="<?= htmlspecialchars($name) ?>" value="<?= htmlspecialchars($inputType === 'password' ? '' : (string) ($formData[$name] ?? '')) ?>" <?= $constraints ?> <?= !($editing && $inputType === 'password') ? 'required' : '' ?>>
                                 <?php if ($inputType === 'password' && $editing): ?>
                                     <p class="form-hint">Kosongkan jika tidak ingin mengganti kata sandi. Minimal 8 karakter jika diisi.</p>
                                 <?php elseif ($hint): ?>
@@ -145,7 +164,7 @@ require dirname(__DIR__) . '/layouts/header.php';
                     <?php endforeach; ?>
                 </div>
                 <div class="form-actions">
-                    <button class="btn btn-accent" type="submit">Periksa <?= $editing ? 'perubahan ' . htmlspecialchars($spec['title']) : htmlspecialchars($spec['title']) ?></button>
+                    <button class="btn btn-accent" type="submit"><?= $editing ? 'Simpan perubahan' : 'Tambah ' . htmlspecialchars($spec['title']) ?></button>
                     <a class="btn btn-outline-primary" href="<?= htmlspecialchars($type) ?>.php">Batal</a>
                 </div>
             </form>

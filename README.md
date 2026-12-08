@@ -1,26 +1,43 @@
 # LapakBae
 
-Frontend PHP Native, Bootstrap 5, CSS (60-30-10), JavaScript, Lenis smooth scroll, dan GSAP + ScrollTrigger. Tidak ada controller, model atau query database.
+Marketplace jasa UMKM di Purwokerto. Pengunjung bisa mencari jasa dan melihat jadwal. Pembeli masuk sebelum memesan. Penyedia meninjau pesanan, mengerjakannya, lalu menandainya selesai. Pelanggan membayar tunai langsung ke penyedia dan dapat memberi satu ulasan per pesanan yang selesai.
 
-Jalankan `php -S localhost:8090 -t .`, lalu buka http://localhost:8090/app/views/home/index.php.
+## Menjalankan di localhost
 
-Data contoh ada di `app/views/partials/sample-data.php`. View menerima variabel PHP dan menampilkan data dengan escaping. Form memvalidasi dan menampilkan ringkasan di browser, tanpa penyimpanan server. Kata sandi tidak disimpan oleh JavaScript. Role pilihan, status booking, dan status aktivasi data bertahan selama sesi tab melalui `sessionStorage`.
+Siapkan PHP 8.1+ dengan ekstensi `PDO_SQLite`, `mbstring`, dan `fileinfo`. Jalankan dari akar repo.
 
-Backend nantinya memasok data, token CSRF, autentikasi, endpoint, aturan status, dan ketersediaan jadwal. Pemisahan tampilan role dan pemilihan data pada view bukan pemeriksaan hak akses server. Validasi browser, termasuk benturan jadwal, harus diulangi oleh backend ketika integrasi dilakukan.
+```sh
+php bin/lapakbae.php init
+php -S 127.0.0.1:8090 -t public public/router.php
+```
 
-Halaman daftar mendukung `?state=empty`, `?state=error` dan `?state=loading` untuk pemeriksaan tampilan. Navigasi tiga role tersedia pada footer.
+Buka [LapakBae](http://127.0.0.1:8090/). Gunakan `public/` sebagai document root agar kode PHP aplikasi, database, dan berkas unggahan tersimpan di luar jalur publik. SQLite membuat `storage/lapakbae.sqlite` secara otomatis. Variabel `LAPAKBAE_DATABASE` dapat menunjuk ke lokasi database lain.
 
-## Halaman utama
+## Katalog dan akun lokal
 
-- Publik: beranda, tentang, katalog dan detail jasa, katalog dan detail usaha, masuk, daftar.
-- Pembeli: dashboard, form booking, detail dan timeline, riwayat dengan filter status, profil.
-- Pemilik toko: dashboard, profil usaha, layanan, tambah/edit layanan, jadwal mingguan dan tanggal libur, booking masuk, detail booking, riwayat, ulasan.
-- Admin: dashboard, pengguna, toko, kategori, layanan, booking, detail booking, ulasan, laporan, dan form tambah/edit sesuai jenis data.
+Perintah opsional di bawah mengisi katalog lokal dengan layanan contoh. Masukkan kata sandi lokal lewat variabel lingkungan, lalu jalankan penyiapan. Contoh PowerShell.
 
-Beranda diawali animasi **auto-play 2 detik berbasis GSAP**: kain lap kotak-kotak merah-krem otomatis menyapu efek embun/kabut di layar secara zig-zag lalu fade-out masuk ke **splash 6 kategori layanan** (kartu tengah `lapakbae.`, orbit, dan 6 kartu kategori beserta usaha unggulan). Tombol kecil **Lewati** di pojok kanan atas atau `Escape` langsung membuka splash. Setelah itu koreografi splash berjalan seperti biasa: di desktop splash dipin oleh ScrollTrigger, di seluler mengalir normal.
+```powershell
+$env:LAPAKBAE_SEED_PASSWORD = Read-Host 'Kata sandi akun lokal' -MaskInput
+php bin/lapakbae.php seed-local
+Remove-Item Env:LAPAKBAE_SEED_PASSWORD
+```
 
-Katalog menampilkan maksimal 12 item; tabel dan riwayat booking maksimal 10. Pencarian, filter, urutan, dan halaman dipertahankan dalam query string. Jadwal contoh memakai Senin–Sabtu 08.00–17.00. Field `hari` memakai 1=Senin hingga 7=Minggu.
+Akun lokal memakai email `pembeli@lapakbae.test`, `resik@lapakbae.test`, dan `admin@lapakbae.test`. Gunakan kata sandi yang kamu masukkan saat seed pertama. Pelanggan dan pemilik usaha juga bisa membuka akun sendiri lewat halaman daftar. Admin untuk database tanpa data lokal bisa dibuat dengan `php bin/lapakbae.php admin EMAIL` setelah mengatur `LAPAKBAE_ADMIN_PASSWORD`.
 
-Bootstrap 5.3.3, tujuh foto jasa (Unsplash), lima ilustrasi editorial khusus, dan favicon `favicon.svg` disimpan lokal di `public/assets/`. Lenis 1.1.18, GSAP 3.12.5, ScrollTrigger, dan Google Fonts (`Newsreader` + `Hanken Grotesk`) dimuat dari CDN dengan `defer`; konten tetap terlihat penuh tanpa GSAP/Lenis.
+## Alur aplikasi
 
-Rincian pemeriksaan dan batas integrasi ada di `FRONTEND_CHECKS.md`.
+- Katalog menyimpan kata kunci, kategori, area, urutan, dan halaman di URL.
+- Jadwal berdasarkan WIB, jam operasional, tanggal libur, durasi jasa, dan pesanan aktif. SQLite memeriksa benturan dalam transaksi saat menerima pesanan.
+- Sesi dan CSRF melindungi formulir. Server memeriksa peran dan kepemilikan pesanan. Harga, durasi, dan penyedia diverifikasi dari data aplikasi.
+- Status tersimpan sebagai menunggu konfirmasi, dikonfirmasi, ditolak, sedang dikerjakan, selesai, atau dibatalkan. Timeline menampilkan riwayat perubahan yang tercatat.
+- Desain berasal dari `LapakBAE.figcraft`. GSAP, ScrollTrigger, dan Lenis digunakan untuk intro logo, navigasi gulir, dan transisi. Tombol formulir menampilkan indikator selama permintaan server berlangsung.
+
+## Pemeriksaan
+
+```sh
+npm test
+node tests/http_flow.mjs
+```
+
+Pengujian HTTP memakai server loopback dan database SQLite sementara. Node.js 22+ diperlukan untuk pengujian tersebut.

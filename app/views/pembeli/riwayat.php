@@ -34,11 +34,7 @@ require dirname(__DIR__) . '/layouts/header.php';
             require dirname(__DIR__) . '/partials/states.php';
             ?>
             <div data-booking-list data-list data-page-size="10" data-item-label="booking" data-state-content>
-                <?php foreach ($allBookings as $booking) {
-                    if ($booking['user_id'] === 1) {
-                        require dirname(__DIR__) . '/partials/booking-card.php';
-                    }
-                } ?>
+                <?php foreach ($bookings as $booking) require dirname(__DIR__) . '/partials/booking-card.php'; ?>
             </div>
             <nav class="pagination-wrap" data-pagination aria-label="Halaman booking"></nav>
         </section>

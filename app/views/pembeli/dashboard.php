@@ -17,7 +17,7 @@ $finishedBuyerBookings = array_values(array_filter(
     <div class="dashboard-main">
         <div class="dashboard-heading">
             <div>
-                <h1>Halo, Nadia</h1>
+                <h1>Halo, <?= htmlspecialchars($viewer['nama']) ?></h1>
                 <p>Pantau jadwal terdekat, status konfirmasi penyedia, dan riwayat layananmu.</p>
             </div>
             <a class="btn btn-accent" href="<?= htmlspecialchars($base) ?>/layanan/index.php">Pesan Jasa</a>
@@ -31,6 +31,7 @@ $finishedBuyerBookings = array_values(array_filter(
                 <a class="text-link" href="riwayat.php">Lihat semua booking</a>
             </div>
             <?php foreach ($activeBuyerBookings as $booking) require dirname(__DIR__) . '/partials/booking-card.php'; ?>
+            <?php if (!$activeBuyerBookings): ?><p class="muted">Belum ada jadwal aktif.</p><?php endif; ?>
         </section>
 
         <?php if ($finishedBuyerBookings): ?>

@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__) . '/partials/sample-data.php';
+require_once dirname(__DIR__) . '/partials/view-context.php';
 $pageTitle = 'Pengguna';
 $current = 'pengguna';
 $intro = 'Daftar akun pembeli dan pemilik usaha beserta kontak terdaftar.';

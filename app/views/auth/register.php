@@ -1,26 +1,28 @@
 <?php
 $pageTitle = 'Buat akun LapakBae';
 require dirname(__DIR__) . '/layouts/header.php';
+$chosenRole = lb_input($old, 'role') ?: lb_input($_GET, 'role');
+$resumeQuery = array_intersect_key($_GET, array_flip(['redirect', 'service_id', 'tanggal_booking', 'jam_mulai', 'next']));
 ?>
 <main id="main" class="container auth-section">
     <div class="auth-card-shell auth-card-wide">
         <section class="panel auth-form">
             <h1>Buat akun LapakBae</h1>
             <p class="panel-description">Pilih jenis akun sesuai kebutuhanmu sebagai pencari jasa atau pemilik usaha UMKM.</p>
-            <form data-ui-form data-auth="register" method="post">
+            <form data-busy-label="Membuat akun…" data-register-form method="post">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
                 <fieldset class="field">
                     <legend class="form-label">Jenis akun</legend>
                     <div class="role-picker">
                         <label class="role-choice">
-                            <input type="radio" name="role" value="pembeli" checked>
+                            <input type="radio" name="role" value="pembeli" <?= $chosenRole !== 'pemilik_toko' ? 'checked' : '' ?>>
                             <span>
                                 <strong>Pembeli</strong>
                                 <small>Cari jasa sekitar, pilih jadwal, dan pantau status booking.</small>
                             </span>
                         </label>
                         <label class="role-choice">
-                            <input type="radio" name="role" value="pemilik_toko">
+                            <input type="radio" name="role" value="pemilik_toko" <?= $chosenRole === 'pemilik_toko' ? 'checked' : '' ?>>
                             <span>
                                 <strong>Pemilik usaha</strong>
                                 <small>Pasang layanan, atur jam buka, dan kelola pesanan masuk.</small>
@@ -37,7 +39,7 @@ require dirname(__DIR__) . '/layouts/header.php';
                     ] as $field): ?>
                         <div class="field">
                             <label class="form-label" for="<?= htmlspecialchars($field[0]) ?>"><?= htmlspecialchars($field[1]) ?></label>
-                            <input class="form-control" id="<?= htmlspecialchars($field[0]) ?>" name="<?= htmlspecialchars($field[0]) ?>" type="<?= htmlspecialchars($field[2]) ?>" placeholder="<?= htmlspecialchars($field[3]) ?>" required>
+                            <input class="form-control" id="<?= htmlspecialchars($field[0]) ?>" name="<?= htmlspecialchars($field[0]) ?>" type="<?= htmlspecialchars($field[2]) ?>" value="<?= htmlspecialchars(lb_input($old, $field[0])) ?>" placeholder="<?= htmlspecialchars($field[3]) ?>" required>
                             <p class="field-error" data-error-for="<?= htmlspecialchars($field[0]) ?>"></p>
                         </div>
                     <?php endforeach; ?>
@@ -51,9 +53,9 @@ require dirname(__DIR__) . '/layouts/header.php';
                     <p class="form-hint">Minimal 8 karakter.</p>
                     <p class="field-error" data-error-for="password"></p>
                 </div>
-                <button class="btn btn-accent w-100" type="submit" data-register-submit>Daftar sebagai Pembeli</button>
+                <button class="btn btn-accent w-100" type="submit" data-register-submit><?= $chosenRole === 'pemilik_toko' ? 'Daftar sebagai pemilik usaha' : 'Daftar sebagai pembeli' ?></button>
             </form>
-            <p class="auth-bottom">Sudah memiliki akun? <a href="<?= htmlspecialchars($base) ?>/auth/login.php">Masuk ke akun</a></p>
+            <p class="auth-bottom">Sudah memiliki akun? <a href="<?= htmlspecialchars($base . '/auth/login.php?' . http_build_query($resumeQuery)) ?>">Masuk</a></p>
         </section>
     </div>
 </main>

@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__) . '/partials/sample-data.php';
+require_once dirname(__DIR__) . '/partials/view-context.php';
 $pageTitle = $pageTitle ?? 'Marketplace jasa UMKM lokal';
 $active = $active ?? '';
 $role = $role ?? 'guest';
@@ -9,7 +9,8 @@ $role = $role ?? 'guest';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#3A5A40">
+    <meta name="theme-color" content="#F7F6F2">
+    <meta name="csrf-token" content="<?= htmlspecialchars($csrf_token) ?>">
     <meta name="page-type" content="service">
     <meta name="site-kind" content="other">
     <meta name="description" content="Cari jasa UMKM sekitar, pilih tanggal dan jam layanan, tunggu konfirmasi penyedia, lalu bayar tunai setelah pekerjaan selesai.">
@@ -17,9 +18,12 @@ $role = $role ?? 'guest';
     <link rel="icon" type="image/svg+xml" href="<?= htmlspecialchars($asset) ?>/images/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= htmlspecialchars($asset) ?>/vendor/bootstrap.min.css">
     <link rel="stylesheet" href="<?= htmlspecialchars($asset) ?>/css/style.css">
+    <link rel="stylesheet" href="<?= htmlspecialchars($asset) ?>/css/platform.css">
+    <link rel="stylesheet" href="<?= htmlspecialchars($asset) ?>/css/customer.css">
+    <?php if ($active === 'home'): ?><link rel="stylesheet" href="<?= htmlspecialchars($asset) ?>/css/home.css"><?php endif; ?>
 </head>
 <body data-role="<?= htmlspecialchars($role) ?>">
 <a class="skip-link" href="#main">Langsung ke konten utama</a>
@@ -54,6 +58,13 @@ $role = $role ?? 'guest';
         <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="6" y="12" width="3" height="8" rx=".5"/><rect x="11" y="7" width="3" height="13" rx=".5"/><rect x="16" y="4" width="3" height="16" rx=".5"/></symbol>
         <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M15 16l4-4-4-4M19 12H9"/></symbol>
         <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+        <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V3m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
     </defs>
 </svg>
-<?php require __DIR__ . '/navbar.php'; ?>
+<?php if ($active !== 'home') require __DIR__ . '/navbar.php'; ?>
+<?php if ($flash): ?>
+    <div class="container page-flash">
+        <p class="alert alert-<?= $flash['type'] === 'danger' ? 'danger' : 'success' ?>" role="<?= $flash['type'] === 'danger' ? 'alert' : 'status' ?>"><?= htmlspecialchars($flash['message']) ?></p>
+    </div>
+<?php endif; ?>

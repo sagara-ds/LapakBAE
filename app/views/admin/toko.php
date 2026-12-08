@@ -1,8 +1,8 @@
 <?php
-require_once dirname(__DIR__) . '/partials/sample-data.php';
+require_once dirname(__DIR__) . '/partials/view-context.php';
 $pageTitle = 'Pengelolaan toko';
 $current = 'toko';
-$intro = 'Usaha berstatus menunggu verifikasi ditampilkan paling atas untuk ditinjau terlebih dahulu.';
+$intro = 'Tinjau usaha yang didaftarkan oleh pemilik. Pengajuan yang menunggu verifikasi muncul paling atas.';
 $columns = ['Nama usaha', 'Pemilik', 'Area', 'Telepon'];
 $sortedStores = $stores;
 // Keep unverified stores at the top so admin review queue is immediately actionable.
